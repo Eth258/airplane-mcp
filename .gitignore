@@ -1,0 +1,7 @@
+# Publish only the MCP and its documentation.
+/*
+!/.gitignore
+!/README.md
+!/config.mjs
+!/http-server.mjs
+!/server.mjs
