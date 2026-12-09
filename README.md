@@ -1,6 +1,8 @@
 # Airplane MCP
 
+在使用渗透AGENT场景中，遇到WAF后无需手动开关飞行模式来切换IP
 通过 Streamable HTTP MCP 和 USB ADB 控制一台 Android 手机。服务使用 Node.js 标准库，无需安装 npm 依赖。
+加入CD机制来避免出现多任务并行时的无网络情况，体感上避免死锁
 
 ## 启动
 
