@@ -1,14 +1,10 @@
 # Airplane MCP
 
-在使用渗透AGENT场景中，遇到WAF后无需手动开关飞行模式来切换IP
-
 通过 Streamable HTTP MCP 和 USB ADB 控制一台 Android 手机。服务使用 Node.js 标准库，无需安装 npm 依赖。
-
-加入CD机制来避免出现多任务并行时的无网络情况，体感上避免死锁
 
 ## 启动
 
-安装 Node.js 20 或更高版本和 Android Platform Tools。手机需开启 USB 调试并授权电脑。执行切换时，ADB Shell 还需获得 `su` 权限，手机需支持 `cmd connectivity airplane-mode` 和 `flock`。
+安装 Node.js 20 或更高版本和 Android Platform Tools。手机需开启 USB 调试并授权电脑。服务通过普通 ADB Shell 运行，无需 root。要使用切换工具，手机系统必须允许 ADB Shell 执行 `cmd connectivity airplane-mode enable` 和 `cmd connectivity airplane-mode disable`，并支持 `flock`。能查询状态不代表有切换权限。
 
 ```sh
 adb devices

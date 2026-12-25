@@ -9,7 +9,7 @@ export const tool = {
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
 };
 
-const lockPath = '/data/system/android-airplane-mcp.lock';
+const lockPath = '/data/local/tmp/android-airplane-mcp.lock';
 const withLock = command => `{ flock -n 0 || exit 75; ${command}; } 0<>${lockPath}`;
 
 // Keep the timer on Android, so the PC's internet connection is not involved.
@@ -30,7 +30,9 @@ async function runAdb(args, timeout = 5000) {
   } catch (error) {
     const detail = error.code === 'ENOENT' ? 'ADB executable not found.'
       : error.killed ? 'ADB timed out.'
-      : 'ADB command failed. Check USB debugging, device authorization and root permissions.';
+      : /SecurityException|permission denial/i.test(error.stderr ?? '')
+        ? 'Android denied the ADB shell command. Check whether your Android build allows flight mode control over ADB.'
+        : 'ADB command failed. Check USB debugging, device authorization, and command support.';
     throw new Error(detail, { cause: error });
   }
 }
@@ -63,7 +65,7 @@ export async function cycle() {
   busy = true;
   try {
     const serial = await getSerial();
-    const shell = (command, timeout) => runAdb(['-s', serial, 'shell', `su -c '${command}'`], timeout);
+    const shell = (command, timeout) => runAdb(['-s', serial, 'shell', command], timeout);
     try {
       const output = await shell(withLock(pulse), config.holdSeconds * 1000 + 15000);
       if (output.split(/\r?\n/).at(-1) !== 'disabled') {
